@@ -1,0 +1,9 @@
+services:
+  postgres:
+    image: 'postgres:latest'
+    environment:
+      POSTGRES_DB: ${DB_NAME:-phone_marketplace}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-1234}
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+    ports:
+      - '5432:5432'
