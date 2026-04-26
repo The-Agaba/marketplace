@@ -8,6 +8,7 @@ import com.collincorp.marketplace.security.JwtService;
 import com.collincorp.marketplace.service.RefreshTokenService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.UUID;
@@ -21,8 +22,8 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     private final UserRepository userRepository;
 
     @Override
+    @Transactional
     public void logout(String email) {
-
         repository.findAllByEmailAndRevokedFalse(email)
                 .forEach(token -> {
                     token.setRevoked(true);
@@ -31,9 +32,8 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     }
 
     @Override
+    @Transactional
     public String createRefreshToken(String email) {
-
-
         repository.deleteByEmail(email);
 
         String token = UUID.randomUUID().toString();
@@ -50,6 +50,7 @@ public class RefreshTokenServiceImpl implements RefreshTokenService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public String validateAndGenerateNewAccessToken(String refreshToken) {
 
         RefreshToken token = repository.findByToken(refreshToken)

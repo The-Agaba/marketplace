@@ -30,6 +30,12 @@ public class User {
 
     private LocalDateTime createdAt;
 
+    private String phoneNumber;
+    private String whatsappNumber;
+    private String facebookLink;
+    private String instagramLink;
+    private String twitterLink;
+
     @PrePersist
     public void prePersist() {
         this.createdAt = LocalDateTime.now();

@@ -4,7 +4,9 @@ import com.collincorp.marketplace.dto.response.AuthResponse;
 import com.collincorp.marketplace.dto.request.GoogleLoginDto;
 import com.collincorp.marketplace.dto.request.LoginDto;
 import com.collincorp.marketplace.dto.request.UpdateCredentialsDto;
+import com.collincorp.marketplace.dto.request.UpdateProfileDto;
 import com.collincorp.marketplace.dto.request.UserDto;
+import com.collincorp.marketplace.dto.response.PublicContactInfoDto;
 import com.collincorp.marketplace.entity.Role;
 import com.collincorp.marketplace.entity.User;
 import com.collincorp.marketplace.exception.BadRequestException;
@@ -18,6 +20,7 @@ import org.springframework.security.authentication.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import java.time.LocalDateTime;
@@ -39,6 +42,7 @@ public class AuthServiceImpl implements AuthService {
     private String googleClientId;
 
     @Override
+    @Transactional
     public void register(UserDto dto) {
 
         if (userRepository.findByEmail(dto.getEmail()).isPresent()) {
@@ -57,6 +61,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    @Transactional
     public AuthResponse login(LoginDto dto) {
 
         Authentication authentication = authenticationManager.authenticate(
@@ -83,6 +88,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    @Transactional
     public AuthResponse googleLogin(GoogleLoginDto dto) {
         if (googleClientId == null || googleClientId.isBlank()) {
             throw new BadRequestException("Google login is not configured");
@@ -124,6 +130,7 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
+    @Transactional
     public AuthResponse updateCredentials(String currentEmail, UpdateCredentialsDto dto) {
         User user = userRepository.findByEmail(currentEmail)
                 .orElseThrow(() -> new BadRequestException("User not found"));
@@ -145,5 +152,41 @@ public class AuthServiceImpl implements AuthService {
         String accessToken = jwtService.generateToken(user.getEmail(), user.getRole().name());
         String refreshToken = refreshTokenService.createRefreshToken(user.getEmail());
         return new AuthResponse(accessToken, refreshToken);
+    }
+
+    @Override
+    @Transactional
+    public void updateProfile(String currentEmail, UpdateProfileDto dto) {
+        User user = userRepository.findByEmail(currentEmail)
+                .orElseThrow(() -> new BadRequestException("User not found"));
+
+        user.setPhoneNumber(dto.getPhoneNumber());
+        user.setWhatsappNumber(dto.getWhatsappNumber());
+        user.setFacebookLink(dto.getFacebookLink());
+        user.setInstagramLink(dto.getInstagramLink());
+        user.setTwitterLink(dto.getTwitterLink());
+
+        userRepository.save(user);
+    }
+
+    @Override
+    public PublicContactInfoDto getPublicContactInfo() {
+        User admin = userRepository.findByEmail("balozi@gmail.com")
+                .orElseGet(() -> userRepository.findAll().stream()
+                        .filter(u -> u.getRole() == Role.ROLE_ADMIN)
+                        .findFirst()
+                        .orElse(null));
+
+        if (admin != null) {
+            return PublicContactInfoDto.builder()
+                    .email(admin.getEmail())
+                    .phoneNumber(admin.getPhoneNumber())
+                    .whatsappNumber(admin.getWhatsappNumber())
+                    .facebookLink(admin.getFacebookLink())
+                    .instagramLink(admin.getInstagramLink())
+                    .twitterLink(admin.getTwitterLink())
+                    .build();
+        }
+        return PublicContactInfoDto.builder().build();
     }
 }

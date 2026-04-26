@@ -91,6 +91,7 @@ public class SecurityConfig {
                         .requestMatchers("/auth/me/**").authenticated()
                         .requestMatchers("/uploads/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/phones/**").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/public/**").permitAll()
                         .requestMatchers("/api/reviews/**").authenticated()
                         .requestMatchers("/api/comments/**").authenticated()
                         .requestMatchers(HttpMethod.POST,   "/api/phones/**").hasRole("ADMIN")

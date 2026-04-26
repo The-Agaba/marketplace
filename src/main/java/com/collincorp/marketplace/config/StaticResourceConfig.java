@@ -8,9 +8,7 @@ public class StaticResourceConfig implements WebMvcConfigurer {
 
     @Override
     public void configurePathMatch(PathMatchConfigurer configurer) {
-        // springdoc currently registers a Swagger UI resource pattern that
-        // is incompatible with Spring MVC's PathPatternParser on this stack.
-        // Falling back to Ant-style matching keeps the API and docs stable.
+
         configurer.setPatternParser(null);
     }
 

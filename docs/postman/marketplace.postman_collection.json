@@ -1,0 +1,461 @@
+{
+  "info": {
+    "name": "Marketplace API",
+    "_postman_id": "marketplace-api-collection",
+    "description": "Postman collection for the Marketplace Spring Boot API.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Collins User\",\n  \"email\": \"user@example.com\",\n  \"password\": \"secret123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register",
+            "description": "Create a new user account."
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@example.com\",\n  \"password\": \"secret123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Login and save accessToken and refreshToken into the environment.",
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "type": "text/javascript",
+                  "exec": [
+                    "const body = pm.response.json();",
+                    "if (body && body.data) {",
+                    "  if (body.data.accessToken) pm.environment.set('accessToken', body.data.accessToken);",
+                    "  if (body.data.refreshToken) pm.environment.set('refreshToken', body.data.refreshToken);",
+                    "}"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "Google Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"idToken\": \"your-google-id-token\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/google",
+            "description": "Exchange a Google ID token for Marketplace tokens."
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refreshToken\": \"{{refreshToken}}\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/refresh",
+            "description": "Trade a refresh token for a new access token.",
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "type": "text/javascript",
+                  "exec": [
+                    "const body = pm.response.json();",
+                    "if (body && body.data) {",
+                    "  pm.environment.set('accessToken', body.data);",
+                    "}"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/auth/logout",
+            "description": "Revoke the current user's refresh token."
+          }
+        },
+        {
+          "name": "Update Credentials",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"currentPassword\": \"secret123\",\n  \"newEmail\": \"newuser@example.com\",\n  \"newPassword\": \"newsecret123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/me/credentials",
+            "description": "Update the logged-in user's email and password.",
+            "event": [
+              {
+                "listen": "test",
+                "script": {
+                  "type": "text/javascript",
+                  "exec": [
+                    "const body = pm.response.json();",
+                    "if (body && body.data) {",
+                    "  if (body.data.accessToken) pm.environment.set('accessToken', body.data.accessToken);",
+                    "  if (body.data.refreshToken) pm.environment.set('refreshToken', body.data.refreshToken);",
+                    "}"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Phones",
+      "item": [
+        {
+          "name": "List Phones",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/phones?page=0&size=10&sortBy=createdAt&sortDirection=desc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "phones"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "createdAt"
+                },
+                {
+                  "key": "sortDirection",
+                  "value": "desc"
+                }
+              ]
+            },
+            "description": "Get all phones with paging and sorting."
+          }
+        },
+        {
+          "name": "Search Phones",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/phones/search?page=0&size=10&brand=Samsung&minPrice=100&maxPrice=1000&condition=used&sortBy=price&sortDirection=asc",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "phones",
+                "search"
+              ],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "10"
+                },
+                {
+                  "key": "brand",
+                  "value": "Samsung"
+                },
+                {
+                  "key": "minPrice",
+                  "value": "100"
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "1000"
+                },
+                {
+                  "key": "condition",
+                  "value": "used"
+                },
+                {
+                  "key": "sortBy",
+                  "value": "price"
+                },
+                {
+                  "key": "sortDirection",
+                  "value": "asc"
+                }
+              ]
+            },
+            "description": "Search phones by brand, price range, and condition."
+          }
+        },
+        {
+          "name": "Get Phone By Id",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/phones/{{phoneId}}",
+            "description": "Fetch a single phone by its database id."
+          }
+        },
+        {
+          "name": "Create Phone",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "phone",
+                  "value": "{\n  \"brand\": \"Samsung\",\n  \"model\": \"Galaxy S23\",\n  \"price\": 850,\n  \"condition\": \"used\",\n  \"description\": \"Flagship phone in very good condition.\",\n  \"updateYears\": 2,\n  \"displayDetails\": \"6.1 inch AMOLED, 8GB RAM\",\n  \"extraDescription\": \"Includes charger and case.\",\n  \"specification\": {\n    \"ram\": \"8GB\",\n    \"storage\": \"256GB\",\n    \"battery\": \"3900mAh\",\n    \"camera\": \"50MP\"\n  },\n  \"contactInfo\": {\n    \"phoneNumber\": \"+255700000000\",\n    \"whatsappNumber\": \"+255700000000\"\n  }\n}",
+                  "type": "text",
+                  "contentType": "application/json"
+                },
+                {
+                  "key": "images",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/phones",
+            "description": "Create a phone with JSON metadata and one or more image files."
+          }
+        },
+        {
+          "name": "Update Phone",
+          "request": {
+            "method": "PUT",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "phone",
+                  "value": "{\n  \"brand\": \"Samsung\",\n  \"model\": \"Galaxy S23 Ultra\",\n  \"price\": 950,\n  \"condition\": \"used\",\n  \"description\": \"Updated listing description.\",\n  \"updateYears\": 2,\n  \"displayDetails\": \"6.8 inch AMOLED, 12GB RAM\",\n  \"extraDescription\": \"Still includes charger.\",\n  \"specification\": {\n    \"ram\": \"12GB\",\n    \"storage\": \"256GB\",\n    \"battery\": \"5000mAh\",\n    \"camera\": \"200MP\"\n  },\n  \"contactInfo\": {\n    \"phoneNumber\": \"+255700000000\",\n    \"whatsappNumber\": \"+255700000000\"\n  }\n}",
+                  "type": "text",
+                  "contentType": "application/json"
+                },
+                {
+                  "key": "images",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/phones/{{phoneId}}",
+            "description": "Update an existing phone listing."
+          }
+        },
+        {
+          "name": "Delete Phone",
+          "request": {
+            "method": "DELETE",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/phones/{{phoneId}}",
+            "description": "Delete a phone listing."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reviews",
+      "item": [
+        {
+          "name": "Get Reviews For Phone",
+          "request": {
+            "method": "GET",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/reviews/{{reviewPhoneId}}",
+            "description": "Fetch all reviews for one phone."
+          }
+        },
+        {
+          "name": "Add Review",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{accessToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"rating\": 5,\n  \"comment\": \"Great phone, smooth experience.\"\n}"
+            },
+            "url": "{{baseUrl}}/api/reviews/{{reviewPhoneId}}",
+            "description": "Add a review for a phone."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Files",
+      "item": [
+        {
+          "name": "Upload File",
+          "request": {
+            "method": "POST",
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "file",
+                  "type": "file",
+                  "src": ""
+                }
+              ]
+            },
+            "url": "{{baseUrl}}/api/files/upload",
+            "description": "Upload one image file, usually as an admin."
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "phoneId",
+      "value": "1"
+    },
+    {
+      "key": "reviewPhoneId",
+      "value": "1"
+    }
+  ]
+}

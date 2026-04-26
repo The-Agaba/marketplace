@@ -3,6 +3,7 @@ package com.collincorp.marketplace.controller;
 import com.collincorp.marketplace.dto.request.GoogleLoginDto;
 import com.collincorp.marketplace.dto.request.LoginDto;
 import com.collincorp.marketplace.dto.request.UpdateCredentialsDto;
+import com.collincorp.marketplace.dto.request.UpdateProfileDto;
 import com.collincorp.marketplace.dto.request.UserDto;
 import com.collincorp.marketplace.dto.response.ApiResponse;
 import com.collincorp.marketplace.dto.response.AuthResponse;
@@ -85,6 +86,20 @@ public class AuthController {
                 .success(true)
                 .message("Credentials updated successfully")
                 .data(authResponse)
+                .build();
+    }
+
+    @PutMapping("/me/profile")
+    @PreAuthorize("isAuthenticated()")
+    public ApiResponse<Void> updateProfile(
+            Authentication authentication,
+            @RequestBody UpdateProfileDto dto
+    ) {
+        authService.updateProfile(authentication.getName(), dto);
+        return ApiResponse.<Void>builder()
+                .success(true)
+                .message("Profile updated successfully")
+                .data(null)
                 .build();
     }
 }

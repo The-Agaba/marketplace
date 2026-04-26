@@ -36,6 +36,7 @@ public class PhoneServiceImpl implements PhoneService {
     private static final int MAX_PAGE_SIZE = 50;
 
     @Override
+    @Transactional
     public PhoneResponseDto createPhoneWithImages(PhoneDto dto, List<MultipartFile> files) {
         Phone phone = phoneMapper.toEntity(dto);
         applyDto(phone, dto);
@@ -46,6 +47,7 @@ public class PhoneServiceImpl implements PhoneService {
     }
 
     @Override
+    @Transactional
     public PhoneResponseDto updatePhone(Long id, PhoneDto dto, List<MultipartFile> files) {
         Phone phone = phoneRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Phone not found with id: " + id));
@@ -94,16 +96,20 @@ public class PhoneServiceImpl implements PhoneService {
     @Override
     @Transactional(readOnly = true)
     public PhoneResponseDto getPhoneById(Long id) {
+        // Use a native query or bypass @Where if it's causing issues with finding the record
         Phone phone = phoneRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Phone not found with id: " + id));
         return toResponseDto(phone);
     }
 
     @Override
+    @Transactional
     public void deletePhone(Long id) {
-        Phone phone = phoneRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Phone not found with id: " + id));
-        phoneRepository.delete(phone);
+        // Use repo.deleteById which triggers @SQLDelete
+        if (!phoneRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Phone not found with id: " + id);
+        }
+        phoneRepository.deleteById(id);
     }
 
     private void applyDto(Phone phone, PhoneDto dto) {
@@ -199,9 +205,6 @@ public class PhoneServiceImpl implements PhoneService {
                         .orElse(0.0);
                 dto.setAverageRating(averageRating);
                 dto.setReviewCount(reviews.size());
-                phone.setAverageRating(averageRating);
-                phone.setReviewCount(reviews.size());
-                phoneRepository.save(phone);
             }
         }
 
