@@ -67,9 +67,7 @@ public class AuthServiceImpl implements AuthService {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         dto.getEmail(),
-                        dto.getPassword()
-                )
-        );
+                        dto.getPassword()));
 
         if (!authentication.isAuthenticated()) {
             throw new BadRequestException("Invalid credentials");
@@ -80,8 +78,7 @@ public class AuthServiceImpl implements AuthService {
 
         String accessToken = jwtService.generateToken(
                 user.getEmail(),
-                user.getRole().name()
-        );
+                user.getRole().name());
         String refreshToken = refreshTokenService.createRefreshToken(user.getEmail());
 
         return new AuthResponse(accessToken, refreshToken);
@@ -160,6 +157,17 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findByEmail(currentEmail)
                 .orElseThrow(() -> new BadRequestException("User not found"));
 
+        if (dto.getName() != null && !dto.getName().isBlank()) {
+            user.setName(dto.getName());
+        }
+        // Allow email change if new email is provided and not taken by someone else
+        if (dto.getEmail() != null && !dto.getEmail().isBlank()
+                && !dto.getEmail().equalsIgnoreCase(currentEmail)) {
+            if (userRepository.findByEmail(dto.getEmail()).isPresent()) {
+                throw new BadRequestException("Email already in use");
+            }
+            user.setEmail(dto.getEmail());
+        }
         user.setPhoneNumber(dto.getPhoneNumber());
         user.setWhatsappNumber(dto.getWhatsappNumber());
         user.setFacebookLink(dto.getFacebookLink());
@@ -167,6 +175,24 @@ public class AuthServiceImpl implements AuthService {
         user.setTwitterLink(dto.getTwitterLink());
 
         userRepository.save(user);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserDto getProfile(String email) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new BadRequestException("User not found"));
+
+        return UserDto.builder()
+                .name(user.getName())
+                .email(user.getEmail())
+                .role(user.getRole().name())
+                .phoneNumber(user.getPhoneNumber())
+                .whatsappNumber(user.getWhatsappNumber())
+                .facebookLink(user.getFacebookLink())
+                .instagramLink(user.getInstagramLink())
+                .twitterLink(user.getTwitterLink())
+                .build();
     }
 
     @Override

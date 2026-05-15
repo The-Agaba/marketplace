@@ -17,7 +17,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("/api/auth")
 @RequiredArgsConstructor
 public class AuthController {
 
@@ -100,6 +100,17 @@ public class AuthController {
                 .success(true)
                 .message("Profile updated successfully")
                 .data(null)
+                .build();
+    }
+
+    @GetMapping("/me")
+    @PreAuthorize("isAuthenticated()")
+    public ApiResponse<UserDto> getMe(Authentication authentication) {
+        UserDto userDto = authService.getProfile(authentication.getName());
+        return ApiResponse.<UserDto>builder()
+                .success(true)
+                .message("User profile fetched successfully")
+                .data(userDto)
                 .build();
     }
 }

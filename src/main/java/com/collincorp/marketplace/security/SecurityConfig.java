@@ -87,8 +87,8 @@ public class SecurityConfig {
                                 "/api-docs/**",
                                 "/webjars/**"
                         ).permitAll()
-                        .requestMatchers(HttpMethod.POST, "/auth/register", "/auth/login", "/auth/refresh", "/auth/google").permitAll()
-                        .requestMatchers("/auth/me/**").authenticated()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login", "/api/auth/refresh", "/api/auth/google").permitAll()
+                        .requestMatchers("/api/auth/me/**").authenticated()
                         .requestMatchers("/uploads/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/phones/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/public/**").permitAll()

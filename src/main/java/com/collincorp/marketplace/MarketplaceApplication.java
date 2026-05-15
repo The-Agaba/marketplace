@@ -20,16 +20,28 @@ public class MarketplaceApplication {
     @Bean
     public CommandLineRunner initAdmin(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         return args -> {
-            User admin = userRepository.findByEmail("balozi@gmail.com").orElseGet(() -> 
-                User.builder()
-                    .name("balozi")
+            // 1. Delete all other admins
+            userRepository.findAll().stream()
+                    .filter(u -> u.getRole() == Role.ROLE_ADMIN && !"balozi@gmail.com".equals(u.getEmail()))
+                    .forEach(u -> {
+                        System.out.println("Deleting redundant admin: " + u.getEmail());
+                        userRepository.delete(u);
+                    });
+
+            // 2. Ensure balozi exists as the ONLY admin
+            User admin = userRepository.findByEmail("balozi@gmail.com").orElseGet(() -> {
+                System.out.println("Creating primary admin: balozi@gmail.com");
+                return User.builder()
+                    .name("Balozi Admin")
                     .email("balozi@gmail.com")
-                    .role(Role.ROLE_ADMIN)
                     .createdAt(LocalDateTime.now())
-                    .build()
-            );
+                    .build();
+            });
+            
+            admin.setRole(Role.ROLE_ADMIN);
             admin.setPassword(passwordEncoder.encode("admin"));
             userRepository.save(admin);
+            System.out.println("Primary admin synchronized.");
         };
     }
 }

@@ -20,4 +20,5 @@ public class ReviewDto {
     private String comment;
 
     private String username;
+    private java.time.LocalDateTime createdAt;
 }

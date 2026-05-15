@@ -56,13 +56,13 @@ public class ReviewServiceImpl implements ReviewService {
                 .rating(saved.getRating())
                 .comment(saved.getComment())
                 .username(user.getName())
+                .createdAt(saved.getCreatedAt())
                 .build();
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<ReviewDto> getReviewsByPhone(Long phoneId) {
-
         return reviewRepository.findByPhoneId(phoneId)
                 .stream()
                 .map(r -> ReviewDto.builder()
@@ -70,6 +70,7 @@ public class ReviewServiceImpl implements ReviewService {
                         .rating(r.getRating())
                         .comment(r.getComment())
                         .username(r.getUser().getName())
+                        .createdAt(r.getCreatedAt())
                         .build())
                 .toList();
     }

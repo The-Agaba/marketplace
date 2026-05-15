@@ -17,7 +17,7 @@ public class ReviewController {
 
     private final ReviewService reviewService;
 
-    // ADD REVIEW
+
     @PostMapping("/{phoneId}")
     public ApiResponse<ReviewDto> addReview(
             @PathVariable Long phoneId,
@@ -40,7 +40,7 @@ public class ReviewController {
                 .build();
     }
 
-    // GET REVIEWS
+
     @GetMapping("/{phoneId}")
     public ApiResponse<List<ReviewDto>> getReviews(@PathVariable Long phoneId) {
 

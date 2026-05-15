@@ -8,8 +8,8 @@ Useful docs links:
 
 ## 1) Import Into Postman
 
-1. Import [`marketplace.postman_collection.json`](./marketplace.postman_collection.json).
-2. Import [`marketplace.postman_environment.json`](./marketplace.postman_environment.json).
+1. Import [`marketplace.postman_collection.json`](docs/postman/marketplace.postman_collection.json).
+2. Import [`marketplace.postman_environment.json`](docs/postman/marketplace.postman_environment.json).
 3. Select the `Marketplace Local` environment.
 4. Set `accessToken`, `refreshToken`, and `adminToken` after logging in.
 

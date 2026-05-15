@@ -14,5 +14,6 @@ public interface AuthService {
     AuthResponse googleLogin(GoogleLoginDto dto);
     AuthResponse updateCredentials(String currentEmail, UpdateCredentialsDto dto);
     void updateProfile(String currentEmail, UpdateProfileDto dto);
+    UserDto getProfile(String email);
     PublicContactInfoDto getPublicContactInfo();
 }

@@ -105,11 +105,11 @@ public class PhoneServiceImpl implements PhoneService {
     @Override
     @Transactional
     public void deletePhone(Long id) {
-        // Use repo.deleteById which triggers @SQLDelete
-        if (!phoneRepository.existsById(id)) {
-            throw new ResourceNotFoundException("Phone not found with id: " + id);
-        }
-        phoneRepository.deleteById(id);
+        // Use native query to check — bypasses @Where(deleted=false) filter
+        // so we can detect if phone exists at all (not just non-deleted)
+        phoneRepository.findByIdIgnoreFilter(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Phone not found with id: " + id));
+        phoneRepository.softDeleteById(id);
     }
 
     private void applyDto(Phone phone, PhoneDto dto) {

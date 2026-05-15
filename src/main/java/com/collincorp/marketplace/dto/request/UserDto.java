@@ -22,4 +22,11 @@ public class UserDto {
     @NotBlank(message = "Password is required")
     @Size(min = 6, message = "Password must be at least 6 characters")
     private String password;
+
+    private String role;
+    private String phoneNumber;
+    private String whatsappNumber;
+    private String facebookLink;
+    private String instagramLink;
+    private String twitterLink;
 }
